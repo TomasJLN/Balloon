@@ -18,6 +18,7 @@ const filterRoutes = require('./routes/filters');
 const newsletterRoutes = require('./routes/newsletter');
 const dashboardRoutes = require('./routes/dashboard');
 const { apiLimiter } = require('./middlewares/rateLimiter');
+const securityLog = require('./middlewares/securityLog');
 
 const app = express();
 
@@ -37,6 +38,9 @@ const getCorsOrigin = (origin) => {
     if (corsOrigins.includes('*')) return '*';
     return isAllowedOrigin(origin) ? origin : corsOrigins[0];
 };
+
+// Va el primero para registrar también lo que rechacen los demás middlewares
+app.use(securityLog);
 
 // Seguridad y rendimiento
 app.use(helmet());
@@ -159,11 +163,13 @@ app.use((err, req, res, next) => {
     if (status >= 500) console.error(err);
     const message =
         status < 500 && err.message ? err.message : 'Error interno del servidor';
+    res.locals.securityReason = message;
     res.status(status).json({ status: 'error', message });
 });
 
 // Middleware 404
 app.use((req, res) => {
+    res.locals.routeNotFound = true;
     res.status(404).json({ status: 'error', message: 'No encontrado' });
 });
 

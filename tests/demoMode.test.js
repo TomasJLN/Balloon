@@ -8,7 +8,7 @@ const {
 } = require('../middlewares/demoMode');
 
 const createResponse = () => {
-    const response = {};
+    const response = { locals: {} };
     response.status = jest.fn(() => response);
     response.send = jest.fn(() => response);
     return response;

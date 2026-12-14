@@ -8,6 +8,7 @@
     "seedDemo": "node database/seedDemoData.js",
     "dev": "nodemon index.js",
     "setup": "node database/setup.js",
+    "security": "node scripts/securityReport.js",
     "test": "jest --verbose --forceExit --detectOpenHandles"
   },
   "author": "Tomás Lago",

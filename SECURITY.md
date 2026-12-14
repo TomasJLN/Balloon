@@ -15,6 +15,7 @@ cambió y cómo comprobarlo.
 | Cabeceras de la web | Ninguna | HSTS, CSP, anti-iframe y otras tres |
 | Peticiones | Solo se limitaba el login | Además, 300 por minuto e IP |
 | Errores internos | Se devolvía el mensaje original | Mensaje genérico; el detalle queda en el servidor |
+| Registro de seguridad | No había | Accesos e incidencias, durante 30 días |
 | Dependencias de producción | 6 avisos de `npm audit` | 0 |
 
 ## Capas
@@ -40,6 +41,18 @@ de esas comprobaciones: [middlewares/photoUpload.js](middlewares/photoUpload.js)
 La demo no escribe, así que la API se conecta con un usuario que solo puede leer.
 Aunque apareciera una inyección SQL, no podría modificar ni borrar datos. Los
 datos ficticios se regeneran cada mes con otra cuenta que la API no utiliza.
+
+### Registro de seguridad propio
+
+La API anota en `logs/` los accesos a la demo y las incidencias: logins fallidos,
+tokens falsos, límites superados, orígenes rechazados, subidas excesivas, rutas
+inexistentes y errores internos. Está hecho sin servicios externos en
+[middlewares/securityLog.js](middlewares/securityLog.js).
+
+- Guarda fecha, IP, ruta, motivo y navegador. Nunca el email, la contraseña, el
+  token ni los parámetros de la URL.
+- Se borra a los 30 días, porque las IP son datos personales.
+- Tiene un máximo por IP y por día, para que un ataque no llene el disco.
 
 ### Sin bloqueo por país
 

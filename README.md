@@ -154,6 +154,7 @@ de Vite incluida en el proyecto.
 | `npm start` | Arranca la API con Node |
 | `npm run dev` | Arranca la API con nodemon |
 | `npm run setup` | Crea la base, tablas, catálogo y datos demo |
+| `npm run security -- 7` | Resume el registro de seguridad de los últimos 7 días |
 | `npm run seedDemo` | Renueva usuarios, reservas, reseñas y la vigencia del catálogo demo |
 | `npm test` | Ejecuta tests Jest/Supertest |
 | `bash scripts/deploy.sh` | Despliega backend y frontend en el servidor (ver abajo) |
