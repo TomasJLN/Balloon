@@ -90,6 +90,12 @@ para configurar puerto, credenciales de base de datos y `SECRET` JWT.
 
 Si despliegas detrás de proxy o balanceador, configura `TRUST_PROXY` con el
 número de saltos de confianza para que el rate limit detecte bien la IP real.
+Con un único nginx delante es `TRUST_PROXY=1`; sin él, todos los visitantes
+comparten el mismo límite.
+
+La API escucha solo en `127.0.0.1`. Para acceder desde otro equipo de la red en
+desarrollo usa `HOST=0.0.0.0`. El límite general es de 300 peticiones por minuto
+e IP (`API_RATE_LIMIT`) y las fotos no pueden superar los 5 MB.
 
 El registro público tiene un cupo máximo configurable de usuarios normales:
 
@@ -148,7 +154,7 @@ de Vite incluida en el proyecto.
 | `npm start` | Arranca la API con Node |
 | `npm run dev` | Arranca la API con nodemon |
 | `npm run setup` | Crea la base, tablas, catálogo y datos demo |
-| `npm run seedDemo` | Carga usuarios, reservas y reseñas demo |
+| `npm run seedDemo` | Renueva usuarios, reservas, reseñas y la vigencia del catálogo demo |
 | `npm test` | Ejecuta tests Jest/Supertest |
 | `bash scripts/deploy.sh` | Despliega backend y frontend en el servidor (ver abajo) |
 

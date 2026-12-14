@@ -11,6 +11,7 @@ const {
 
 const isAuth = require('../middlewares/isAuth');
 const { demoWriteDisabled } = require('../middlewares/demoMode');
+const photoUpload = require('../middlewares/photoUpload');
 
 const router = express.Router();
 
@@ -30,6 +31,6 @@ router.put('/:idCategory', demoWriteDisabled, isAuth, categoryEdit);
 router.delete('/:idCategory', demoWriteDisabled, isAuth, categoryDelete);
 
 // Subir/actualizar la foto de una categoría (requiere autenticación)
-router.put('/:idCategory/photo', demoWriteDisabled, isAuth, categoryPhotoUpload);
+router.put('/:idCategory/photo', demoWriteDisabled, isAuth, photoUpload, categoryPhotoUpload);
 
 module.exports = router;

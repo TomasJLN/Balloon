@@ -18,6 +18,7 @@ const {
 const isAuth = require('../middlewares/isAuth');
 const userExists = require('../middlewares/userExists');
 const userCheckMail = require('../middlewares/userCheckMail');
+const photoUpload = require('../middlewares/photoUpload');
 const {
     demoAccountOnly,
     demoWriteDisabled,
@@ -44,7 +45,7 @@ router.put('/password/reset', demoWriteDisabled, userResetPassword);
 // Cambiar contraseña (requiere autenticación)
 router.put('/password', demoWriteDisabled, isAuth, userExists, userChangePassword);
 // Cambiar avatar
-router.put('/avatar', demoWriteDisabled, isAuth, userExists, userChangeAvatar);
+router.put('/avatar', demoWriteDisabled, isAuth, userExists, photoUpload, userChangeAvatar);
 // Obtener perfil del usuario autenticado
 router.get('/', isAuth, userExists, userGetProfile);
 // Editar datos de usuario

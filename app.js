@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const morgan = require('morgan');
-const fileUpload = require('express-fileupload');
 const helmet = require('helmet');
 const compression = require('compression');
 const path = require('path');
@@ -18,6 +17,7 @@ const reviewRoutes = require('./routes/reviews');
 const filterRoutes = require('./routes/filters');
 const newsletterRoutes = require('./routes/newsletter');
 const dashboardRoutes = require('./routes/dashboard');
+const { apiLimiter } = require('./middlewares/rateLimiter');
 
 const app = express();
 
@@ -46,7 +46,9 @@ app.use(
     cors({
         origin(origin, callback) {
             if (isAllowedOrigin(origin)) return callback(null, true);
-            return callback(new Error('Origen no permitido por CORS'));
+            const error = new Error('Origen no permitido por CORS');
+            error.httpStatus = 403;
+            return callback(error);
         },
     })
 );
@@ -65,14 +67,6 @@ app.use('/uploads', (req, res, next) => {
     // Continuar con el siguiente middleware (express.static)
     next();
 });
-// Manejo de subida de archivos (limite de 50MB)
-app.use(
-    fileUpload({
-        limits: { fileSize: 50 * 1024 * 1024 },
-        abortOnLimit: true,
-        responseOnLimit: 'Archivo demasiado grande',
-    }),
-);
 
 app.get('/uploads/thumbs/sm/:photo', async (req, res, next) => {
     try {
@@ -137,6 +131,9 @@ app.get('/uploads/thumbs/:photo', async (req, res, next) => {
 // Servir ficheros estáticos
 app.use('/uploads', express.static('static/uploads'));
 
+// Límite general de peticiones. Va después de /uploads para no contar las imágenes
+app.use(apiLimiter);
+
 // Registro de rutas
 app.use('/user', userRoutes);
 app.use('/category', categoryRoutes);
@@ -157,7 +154,11 @@ app.use((err, req, res, next) => {
         return next(err);
     }
     const status = err.httpStatus || err.status || 500;
-    const message = err.message || 'Error interno del servidor';
+    // Los errores 5xx pueden incluir detalles internos (SQL, rutas): se registran
+    // en el servidor y al cliente solo le llega un mensaje genérico
+    if (status >= 500) console.error(err);
+    const message =
+        status < 500 && err.message ? err.message : 'Error interno del servidor';
     res.status(status).json({ status: 'error', message });
 });
 

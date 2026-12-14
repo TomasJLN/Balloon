@@ -4,7 +4,6 @@ const sgMail = require('@sendgrid/mail');
 const sharp = require('sharp');
 const { ensureDir, unlink } = require('fs-extra');
 const path = require('path');
-const uuid = require('uuid');
 const registryMail = require('./templates/registryMail');
 
 const { SENDGRID_API_KEY, SENDGRID_FROM, UPLOADS_DIRECTORY } = process.env;
@@ -62,12 +61,14 @@ async function savePhoto(image, type) {
         if (type === 0) sharpImage.resize(200, 200);
         else if (type === 1 && imageInfo.width > 800) sharpImage.resize(800);
 
-        const imageName = `${uuid.v4()}.jpg`;
+        const imageName = `${crypto.randomUUID()}.jpg`;
         const imagePath = path.join(uploadsDir, imageName);
         await sharpImage.toFile(imagePath);
         return imageName;
     } catch (_) {
-        throw new Error('Error procesando la imagen');
+        const error = new Error('Error procesando la imagen');
+        error.httpStatus = 400;
+        throw error;
     }
 }
 

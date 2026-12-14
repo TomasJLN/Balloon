@@ -13,6 +13,7 @@ const { experienceFeatured } = require('../filters');
 
 const isAuth = require('../middlewares/isAuth');
 const { demoWriteDisabled } = require('../middlewares/demoMode');
+const photoUpload = require('../middlewares/photoUpload');
 
 const router = express.Router();
 
@@ -26,7 +27,7 @@ router.get('/list', experienceList);
 router.get('/featured', experienceFeatured);
 
 // Subir/actualizar foto de experiencia (requiere autenticación)
-router.put('/:idExperience/photo', demoWriteDisabled, isAuth, experiencePhotoUpload);
+router.put('/:idExperience/photo', demoWriteDisabled, isAuth, photoUpload, experiencePhotoUpload);
 
 // Actualizar una experiencia (requiere autenticación)
 router.put('/:idExperience', demoWriteDisabled, isAuth, experienceEdit);

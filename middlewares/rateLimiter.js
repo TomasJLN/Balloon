@@ -2,6 +2,18 @@
 
 const rateLimit = require('express-rate-limit');
 
+// Limiter general de la API: 300 peticiones por minuto e IP
+const apiLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: Number(process.env.API_RATE_LIMIT) || 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        status: 'error',
+        message: 'Demasiadas peticiones. Inténtalo de nuevo en un minuto.',
+    },
+});
+
 // Limiter estricto para login: 10 intentos cada 15 minutos
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -80,6 +92,7 @@ setInterval(() => {
 }, 15 * 60 * 1000).unref();
 
 module.exports = {
+    apiLimiter,
     loginLimiter,
     registerLimiter,
     registerEmailLimiter,
