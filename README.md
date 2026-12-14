@@ -178,6 +178,10 @@ Opciones: `--force` (reinstala y reinicia aunque no haya cambios), `--solo-back`
 `--solo-front`. Variables: `BALLOON_PM2_APP`, `BALLOON_FRONT_DIR`,
 `BALLOON_NODE_VERSION`.
 
+## Seguridad
+
+Medidas aplicadas, decisiones y limitaciones en [SECURITY.md](SECURITY.md).
+
 ## Scripts Frontend
 
 | Comando | Descripción |
