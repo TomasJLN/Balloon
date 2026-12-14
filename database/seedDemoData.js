@@ -3,6 +3,7 @@
 require('dotenv').config();
 const bcrypt = require('bcrypt');
 const getDB = require('./getDB');
+const experienceDates = require('./experienceDates');
 
 const DEMO_USERS = [
     { name: 'María',   surname: 'López',      email: 'maria.lopez@demo.com' },
@@ -137,12 +138,21 @@ async function seedDemoData() {
 
         console.log(`✓ ${userIds.length} usuarios demo + 1 cuenta viewer creados`);
 
+        // --- Renovar el catálogo: los listados ocultan las experiencias caducadas ---
+        const { endDate } = experienceDates();
+        const [renewed] = await connection.query(
+            `UPDATE experience SET endDate = ? WHERE endDate < ?`,
+            [endDate, endDate]
+        );
+        console.log(`✓ ${renewed.affectedRows} experiencias renovadas hasta ${endDate}`);
+
         // --- Experiencias existentes ---
         const [experiences] = await connection.query(
             `SELECT id, price FROM experience WHERE active = 1`
         );
         if (!experiences.length) {
             console.error('No hay experiencias. Ejecuta primero: npm run setup');
+            process.exitCode = 1;
             return;
         }
 
@@ -251,9 +261,10 @@ async function seedDemoData() {
         console.log('   Usuarios: cualquier email @demo.com  |  Contraseña: Demo1234!');
     } catch (err) {
         console.error('Error al generar demo data:', err.message);
+        process.exitCode = 1;
     } finally {
         if (connection) connection.release();
-        process.exit(0);
+        process.exit();
     }
 }
 
